@@ -1,6 +1,7 @@
 import { MongoClient, type Db } from "mongodb";
 
 declare global {
+  // eslint-disable-next-line no-var
   var __mongoClientPromise: Promise<MongoClient> | undefined;
 }
 
@@ -29,7 +30,6 @@ export async function getDb(): Promise<Db> {
 export interface ProductDoc {
   _id: string;
   name: string;
-  sku: string;
   category: string;
   price: number;
   stock: number;
@@ -37,11 +37,16 @@ export interface ProductDoc {
   updatedAt: Date;
 }
 
+export interface SaleItemDoc {
+  productId: string;
+  name: string;
+  quantity: number;
+  price: number;
+}
+
 export interface SaleDoc {
   _id: string;
-  productId: string;
-  productName: string;
-  quantity: number;
-  totalAmount: number;
-  createdAt: Date;
+  items: SaleItemDoc[];
+  total: number;
+  date: Date;
 }
