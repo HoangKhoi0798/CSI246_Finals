@@ -4,43 +4,44 @@ declare global {
   var __mongoClientPromise: Promise<MongoClient> | undefined;
 }
 
-const uri = process.env.MONGODB_URI;
 const dbName = process.env.MONGODB_DB_NAME || "inventory_app";
 
-if (!uri) {
-  throw new Error("Please define MONGODB_URI in .env.local");
-}
+function getClientPromise(): Promise<MongoClient> {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error(
+      "Please define MONGODB_URI in .env.local or Vercel Environment Variables.",
+    );
+  }
 
-const clientPromise: Promise<MongoClient> =
-  global.__mongoClientPromise ?? new MongoClient(uri).connect();
+  if (!global.__mongoClientPromise) {
+    global.__mongoClientPromise = new MongoClient(uri).connect();
+  }
 
-if (process.env.NODE_ENV !== "production") {
-  global.__mongoClientPromise = clientPromise;
+  return global.__mongoClientPromise;
 }
 
 export async function getDb(): Promise<Db> {
-  const client = await clientPromise;
+  const client = await getClientPromise();
   return client.db(dbName);
 }
 
 export interface ProductDoc {
   _id: string;
   name: string;
+  sku: string;
   category: string;
   price: number;
   stock: number;
   archived: boolean;
-  updatedAt: string;
+  updatedAt: Date;
 }
 
 export interface SaleDoc {
   _id: string;
-  items: {
-    productId: string;
-    name: string;
-    quantity: number;
-    price: number;
-  }[];
-  total: number;
-  date: string;
+  productId: string;
+  productName: string;
+  quantity: number;
+  totalAmount: number;
+  createdAt: Date;
 }
