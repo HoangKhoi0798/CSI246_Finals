@@ -41,9 +41,6 @@ export default async function SalesPage() {
                       .map((i) => `${i.name} (x${i.quantity})`)
                       .join(", ")}
                   </p>
-                  <p className="text-xs text-gray-500">
-                    {new Date(s.date).toLocaleString()}
-                  </p>
                 </div>
                 <span className="font-bold text-green-600">
                   ${s.total.toFixed(2)}

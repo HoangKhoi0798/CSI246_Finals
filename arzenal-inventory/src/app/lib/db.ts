@@ -34,7 +34,6 @@ export interface ProductDoc {
   price: number;
   stock: number;
   archived: boolean;
-  updatedAt: Date;
 }
 
 export interface SaleItemDoc {
@@ -48,5 +47,4 @@ export interface SaleDoc {
   _id: string;
   items: SaleItemDoc[];
   total: number;
-  date: Date;
 }

@@ -8,7 +8,6 @@ export type Product = {
   price: number;
   stock: number;
   archived: boolean;
-  updatedAt: string;
 };
 
 export type SaleItem = {
@@ -22,7 +21,6 @@ export type Sale = {
   id: string;
   items: SaleItem[];
   total: number;
-  date: string;
 };
 
 const SEED_PRODUCTS: ProductDoc[] = [
@@ -33,7 +31,6 @@ const SEED_PRODUCTS: ProductDoc[] = [
     price: 1000000,
     stock: 100,
     archived: false,
-    updatedAt: new Date("2026-01-01T00:00:00.000Z"),
   },
   {
     _id: "2",
@@ -42,7 +39,6 @@ const SEED_PRODUCTS: ProductDoc[] = [
     price: 25000,
     stock: 33,
     archived: false,
-    updatedAt: new Date("2026-01-01T00:00:00.000Z"),
   },
   {
     _id: "3",
@@ -51,13 +47,8 @@ const SEED_PRODUCTS: ProductDoc[] = [
     price: 350000,
     stock: 50,
     archived: false,
-    updatedAt: new Date("2026-01-01T00:00:00.000Z"),
   },
 ];
-
-function formatDate(value: Date | string): string {
-  return value instanceof Date ? value.toISOString() : String(value);
-}
 
 function mapProduct(doc: ProductDoc): Product {
   return {
@@ -67,7 +58,6 @@ function mapProduct(doc: ProductDoc): Product {
     price: Number(doc.price),
     stock: Number(doc.stock),
     archived: Boolean(doc.archived),
-    updatedAt: formatDate(doc.updatedAt),
   };
 }
 
@@ -76,7 +66,6 @@ function mapSale(doc: SaleDoc): Sale {
     id: doc._id,
     items: doc.items ?? [],
     total: Number(doc.total ?? 0),
-    date: formatDate(doc.date),
   };
 }
 
@@ -111,10 +100,7 @@ export async function getProducts(options?: {
   const page = Math.max(1, options?.page ?? 1);
   const pageSize = Math.max(1, options?.pageSize ?? 6);
 
-  const allDocs = await col
-    .find({ archived: includeArchived })
-    .sort({ updatedAt: -1 })
-    .toArray();
+  const allDocs = await col.find({ archived: includeArchived }).toArray();
 
   const categories = Array.from(new Set(allDocs.map((d) => d.category))).sort();
 
@@ -171,7 +157,6 @@ export async function addProduct(data: {
     price: data.price,
     stock: data.stock,
     archived: false,
-    updatedAt: new Date(),
   };
 
   await db.collection<ProductDoc>("products").insertOne(doc);
@@ -195,7 +180,6 @@ export async function updateProduct(
         category: data.category.trim(),
         price: data.price,
         stock: data.stock,
-        updatedAt: new Date(),
       },
     },
   );
@@ -214,7 +198,7 @@ export async function setProductArchived(
   const db = await getDb();
   await db
     .collection<ProductDoc>("products")
-    .updateOne({ _id: id }, { $set: { archived, updatedAt: new Date() } });
+    .updateOne({ _id: id }, { $set: { archived } });
 }
 
 export async function deleteProduct(id: string): Promise<void> {
@@ -225,11 +209,7 @@ export async function deleteProduct(id: string): Promise<void> {
 
 export async function getSales(): Promise<Sale[]> {
   const db = await getDb();
-  const docs = await db
-    .collection<SaleDoc>("sales")
-    .find({})
-    .sort({ date: -1 })
-    .toArray();
+  const docs = await db.collection<SaleDoc>("sales").find({}).toArray();
   return docs.map(mapSale);
 }
 
@@ -275,7 +255,6 @@ export async function processSale(
       { _id: sold.productId },
       {
         $inc: { stock: -sold.quantity },
-        $set: { updatedAt: new Date() },
       },
     );
   }
@@ -284,7 +263,6 @@ export async function processSale(
     _id: crypto.randomUUID(),
     items: saleItems,
     total: Number(total.toFixed(2)),
-    date: new Date(),
   };
   await salesCol.insertOne(newSale);
 
