@@ -3,6 +3,8 @@ import { requireAuth } from "@/app/lib/auth";
 import { getProducts, setProductArchived } from "@/app/lib/data";
 import Button from "@/app/ui/components/Button";
 
+export const dynamic = "force-dynamic";
+
 export default async function ArchivePage() {
   await requireAuth();
   const { products } = await getProducts({
