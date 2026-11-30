@@ -1,101 +1,66 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
-import Link from "next/link";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import { Geist, Geist_Mono } from "next/font/google";
-import { getSessionUser } from "@/app/lib/auth";
+import { revalidatePath } from "next/cache";
+import { requireAuth } from "@/app/lib/auth";
+import { getProducts, setProductArchived } from "@/app/lib/data";
 import Button from "@/app/ui/components/Button";
-import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+export default function ArchivePage() {
+  return (
+    <div className="mx-auto max-w-5xl space-y-6 p-8">
+      <h1 className="text-3xl font-bold">Archive Entries</h1>
+      <Suspense
+        fallback={
+          <p className="rounded-lg border bg-white p-6 text-gray-500">
+            Loading archive...
+          </p>
+        }
+      >
+        <ArchiveContent />
+      </Suspense>
+    </div>
+  );
+}
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+async function ArchiveContent() {
+  await requireAuth();
+  const { products } = await getProducts({
+    includeArchived: true,
+    pageSize: 50,
+  });
 
-export const metadata: Metadata = {
-  title: "Inventory System",
-  description: "Next.js App Router + MongoDB Inventory Management System",
-};
-
-async function AuthNavAction() {
-  const user = await getSessionUser();
-
-  async function handleLogout() {
+  async function handleRestore(id: string) {
     "use server";
-    const cookieStore = await cookies();
-    cookieStore.delete("inv_session");
-    redirect("/login");
+    await setProductArchived(id, false);
+    revalidatePath("/archive");
+    revalidatePath("/inventory");
+    revalidatePath("/dashboard");
   }
 
-  if (user) {
+  if (products.length === 0) {
     return (
-      <form action={handleLogout}>
-        <Button type="submit" variant="secondary" className="px-3 py-1 text-xs">
-          Logout
-        </Button>
-      </form>
+      <p className="rounded-lg border bg-white p-6 text-gray-500">
+        No archived products.
+      </p>
     );
   }
 
   return (
-    <Link href="/login" className="text-blue-600 hover:underline">
-      Login
-    </Link>
-  );
-}
-
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="flex min-h-full flex-col bg-gray-50 text-gray-900">
-        <nav className="border-b bg-white px-6 py-3">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
-            <Link href="/" className="font-bold text-gray-900">
-              Inventory System
-            </Link>
-            <div className="flex flex-wrap items-center gap-4 text-sm">
-              <Link href="/dashboard" className="hover:text-blue-600">
-                Dashboard
-              </Link>
-              <Link href="/inventory" className="hover:text-blue-600">
-                Inventory
-              </Link>
-              <Link href="/sales" className="hover:text-blue-600">
-                Sales
-              </Link>
-              <Link href="/archive" className="hover:text-blue-600">
-                Archive
-              </Link>
-              <Link href="/ui-components" className="hover:text-blue-600">
-                UI Components
-              </Link>
-              <Suspense
-                fallback={
-                  <Link href="/login" className="text-blue-600 hover:underline">
-                    Login
-                  </Link>
-                }
-              >
-                <AuthNavAction />
-              </Suspense>
-            </div>
+    <div className="divide-y rounded-lg border bg-white shadow">
+      {products.map((item) => (
+        <div key={item.id} className="flex items-center justify-between p-4">
+          <div>
+            <p className="font-medium">{item.name}</p>
+            <p className="text-xs text-gray-500">
+              {item.category} • Stock: {item.stock} • ${item.price.toFixed(2)}
+            </p>
           </div>
-        </nav>
-        <div className="flex-1">{children}</div>
-      </body>
-    </html>
+          <form action={handleRestore.bind(null, item.id)}>
+            <Button type="submit" variant="secondary">
+              Restore
+            </Button>
+          </form>
+        </div>
+      ))}
+    </div>
   );
 }

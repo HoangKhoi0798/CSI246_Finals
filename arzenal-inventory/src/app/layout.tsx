@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
@@ -22,11 +23,7 @@ export const metadata: Metadata = {
   description: "Next.js App Router + MongoDB Inventory Management System",
 };
 
-export default async function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+async function AuthNavAction() {
   const user = await getSessionUser();
 
   async function handleLogout() {
@@ -36,6 +33,28 @@ export default async function RootLayout({
     redirect("/login");
   }
 
+  if (user) {
+    return (
+      <form action={handleLogout}>
+        <Button type="submit" variant="secondary" className="px-3 py-1 text-xs">
+          Logout
+        </Button>
+      </form>
+    );
+  }
+
+  return (
+    <Link href="/login" className="text-blue-600 hover:underline">
+      Login
+    </Link>
+  );
+}
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html
       lang="en"
@@ -63,22 +82,15 @@ export default async function RootLayout({
               <Link href="/ui-components" className="hover:text-blue-600">
                 UI Components
               </Link>
-
-              {user ? (
-                <form action={handleLogout}>
-                  <Button
-                    type="submit"
-                    variant="secondary"
-                    className="px-3 py-1 text-xs"
-                  >
-                    Logout
-                  </Button>
-                </form>
-              ) : (
-                <Link href="/login" className="text-blue-600 hover:underline">
-                  Login
-                </Link>
-              )}
+              <Suspense
+                fallback={
+                  <Link href="/login" className="text-blue-600 hover:underline">
+                    Login
+                  </Link>
+                }
+              >
+                <AuthNavAction />
+              </Suspense>
             </div>
           </div>
         </nav>
