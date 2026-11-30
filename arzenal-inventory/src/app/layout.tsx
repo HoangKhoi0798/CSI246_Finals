@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { Geist, Geist_Mono } from "next/font/google";
+import { getSessionUser } from "@/app/lib/auth";
+import Button from "@/app/ui/components/Button";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,11 +22,20 @@ export const metadata: Metadata = {
   description: "Next.js App Router + MongoDB Inventory Management System",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const user = await getSessionUser();
+
+  async function handleLogout() {
+    "use server";
+    const cookieStore = await cookies();
+    cookieStore.delete("inv_session");
+    redirect("/login");
+  }
+
   return (
     <html
       lang="en"
@@ -34,7 +47,7 @@ export default function RootLayout({
             <Link href="/" className="font-bold text-gray-900">
               Inventory System
             </Link>
-            <div className="flex flex-wrap gap-4 text-sm">
+            <div className="flex flex-wrap items-center gap-4 text-sm">
               <Link href="/dashboard" className="hover:text-blue-600">
                 Dashboard
               </Link>
@@ -50,9 +63,22 @@ export default function RootLayout({
               <Link href="/ui-components" className="hover:text-blue-600">
                 UI Components
               </Link>
-              <Link href="/login" className="text-blue-600 hover:underline">
-                Login
-              </Link>
+
+              {user ? (
+                <form action={handleLogout}>
+                  <Button
+                    type="submit"
+                    variant="secondary"
+                    className="px-3 py-1 text-xs"
+                  >
+                    Logout
+                  </Button>
+                </form>
+              ) : (
+                <Link href="/login" className="text-blue-600 hover:underline">
+                  Login
+                </Link>
+              )}
             </div>
           </div>
         </nav>
