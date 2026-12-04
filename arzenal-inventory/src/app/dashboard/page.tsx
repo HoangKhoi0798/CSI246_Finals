@@ -3,13 +3,16 @@ import { requireAuth } from "@/app/lib/auth";
 import { getAllActiveProducts } from "@/app/lib/data";
 
 export default async function DashboardPage() {
-  await requireAuth();
+  await requireAuth(); //All server-side pages will need authentication like this
+  //#region Loop through data
   const products = await getAllActiveProducts();
 
   const lowStockItems = products.filter((p) => p.stock < 50);
   const totalWorth = products.reduce((sum, p) => sum + p.price * p.stock, 0);
-
+  //#endregion
   return (
+    //#region Inventory and Sales Pages links
+
     <div className="mx-auto max-w-6xl space-y-8 p-8">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
@@ -22,7 +25,7 @@ export default async function DashboardPage() {
           </Link>
         </div>
       </div>
-
+      //#endregion
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         <div className="rounded-lg border bg-white p-6 shadow">
           <h2 className="text-sm font-medium text-gray-500">
@@ -45,12 +48,11 @@ export default async function DashboardPage() {
           </p>
         </div>
       </div>
-
       <div className="rounded-lg border bg-white p-6 shadow">
         <h2 className="mb-4 text-xl font-semibold text-red-600">
           Required Import (&lt; 50 units)
         </h2>
-        {lowStockItems.length === 0 ? (
+        {lowStockItems.length === 0 ? ( //If nothing is below the requirement
           <p className="text-gray-500">Amounts up to requirements.</p>
         ) : (
           <ul className="divide-y">

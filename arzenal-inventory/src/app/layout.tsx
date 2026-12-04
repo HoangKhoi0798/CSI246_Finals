@@ -8,6 +8,7 @@ import { getSessionUser } from "@/app/lib/auth";
 import Button from "@/app/ui/components/Button";
 import "./globals.css";
 
+//#region Fonts
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -17,12 +18,14 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+//#endregion
 
 export const metadata: Metadata = {
   title: "Inventory System",
-  description: "Next.js App Router + MongoDB Inventory Management System",
+  description: "Inventory Management System",
 };
 
+//#region Check Login Status
 async function AuthNavAction() {
   const user = await getSessionUser();
 
@@ -49,7 +52,9 @@ async function AuthNavAction() {
     </Link>
   );
 }
+//#endregion
 
+//#region Pages Layout
 export default function RootLayout({
   children,
 }: {
@@ -99,3 +104,4 @@ export default function RootLayout({
     </html>
   );
 }
+//#endregion

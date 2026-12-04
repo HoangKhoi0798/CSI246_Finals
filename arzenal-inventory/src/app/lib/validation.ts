@@ -5,16 +5,16 @@ export function validateProductInput(input: {
   stock: number;
 }): string | null {
   if (!input.name || !input.name.trim()) {
-    return "Product name cannot be empty.";
+    return "Enter the products name.";
   }
   if (!input.category || !input.category.trim()) {
-    return "Category cannot be empty.";
+    return "Enter products category.";
   }
   if (!Number.isFinite(input.price) || input.price < 0) {
-    return "Price cannot be negative.";
+    return "Enter a valid price.";
   }
   if (!Number.isInteger(input.stock) || input.stock < 0) {
-    return "Stock quantity must be a non-negative whole number.";
+    return "Enter a valid stock amount.";
   }
   return null;
 }
@@ -24,10 +24,10 @@ export function validateStockDeduction(
   quantity: number,
 ): string | null {
   if (!Number.isInteger(quantity) || quantity <= 0) {
-    return "Quantity to deduct must be greater than zero.";
+    return "Enter a valid amount for transaction.";
   }
   if (quantity > availableStock) {
-    return `Insufficient stock. Only ${availableStock} unit(s) available.`;
+    return `Insufficient amount remaining. Only ${availableStock} unit(s) available.`;
   }
   return null;
 }

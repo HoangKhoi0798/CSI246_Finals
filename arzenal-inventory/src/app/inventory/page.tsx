@@ -11,15 +11,16 @@ export default async function InventoryPage({
   searchParams: Promise<{ query?: string; category?: string; page?: string }>;
 }) {
   await requireAuth();
+
   const params = await searchParams;
   const query = params.query || "";
   const category = params.category || "ALL";
   const page = Math.max(1, Number(params.page) || 1);
-
+  //^ information for the search bar
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Product Inventory</h1>
+        <h1 className="text-3xl font-bold">Products Inventory</h1>
         <div className="space-x-4">
           <Link href="/dashboard" className="text-blue-600 hover:underline">
             Dashboard
@@ -32,7 +33,6 @@ export default async function InventoryPage({
           </Link>
         </div>
       </div>
-
       <Suspense
         key={`${query}-${category}-${page}`}
         fallback={<InventoryTableBase />}
@@ -56,7 +56,7 @@ async function InventoryContent({
     query,
     category,
     page,
-    pageSize: 6,
+    pageSize: 8,
   });
 
   return (
@@ -75,7 +75,7 @@ async function InventoryContent({
               <th className="p-4">Category</th>
               <th className="p-4">Price</th>
               <th className="p-4">Stock</th>
-              <th className="p-4">Actions</th>
+              <th className="p-4"></th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -86,7 +86,7 @@ async function InventoryContent({
                 <td className="p-4">${product.price.toFixed(2)}</td>
                 <td
                   className={`p-4 font-bold ${
-                    product.stock < 5 ? "text-red-600" : "text-gray-800"
+                    product.stock < 50 ? "text-red-600" : "text-gray-800"
                   }`}
                 >
                   {product.stock}

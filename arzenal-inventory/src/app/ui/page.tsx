@@ -8,11 +8,15 @@ import Textarea from "@/app/ui/components/Text";
 export default function UIComponentsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-8">
-      <h1 className="text-3xl font-bold">UI Components</h1>
+      <h1 className="text-3xl font-bold">UI Layout</h1>
       <Card>
         <CardContent className="space-y-4">
-          <Input label="Sample Input" placeholder="Type here..." />
-          <Textarea label="Sample Textarea" placeholder="Notes..." rows={2} />
+          <Input label="Input" placeholder="Type here..." />
+          <Textarea
+            label="Text Area"
+            placeholder="Text goes here..."
+            rows={2}
+          />
           <div className="flex flex-wrap gap-3">
             <Button variant="primary">Primary</Button>
             <Button variant="secondary">Secondary</Button>

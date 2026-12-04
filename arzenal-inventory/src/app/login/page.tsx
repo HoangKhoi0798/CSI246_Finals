@@ -8,18 +8,16 @@ export default function LoginPage() {
       <Card className="w-full max-w-md">
         <CardContent className="space-y-6">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">
-              Operator Sign In
-            </h1>
+            <h1 className="text-2xl font-bold text-gray-900">Login</h1>
             <p className="mt-1 text-sm text-gray-600">
-              Authenticate via OAuth to access protected inventory, sales, and
-              archive routes.
+              Access protected inventory, sales, and archive pages by signing
+              in.
             </p>
           </div>
 
           <Link href="/api/auth/oauth?provider=github" className="block">
             <Button fullWidth variant="primary">
-              Continue with GitHub OAuth
+              GitHub Login
             </Button>
           </Link>
 

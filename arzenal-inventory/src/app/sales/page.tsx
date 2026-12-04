@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { requireAuth } from "@/app/lib/auth";
 import { getAllActiveProducts, getSales, processSale } from "@/app/lib/data";
 import SalesCheckoutForm from "@/app/ui/components/CheckoutForm";
+import Button from "@/app/ui/components/Button";
 
 export default async function SalesPage() {
   await requireAuth();
@@ -24,7 +26,11 @@ export default async function SalesPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-8 p-8">
       <h1 className="text-3xl font-bold">Data & Sales</h1>
-
+      <Link href="/inventory">
+        <Button type="button" variant="secondary">
+          Return to Inventory
+        </Button>
+      </Link>
       <SalesCheckoutForm products={products} onProcessSale={handleSale} />
 
       <div className="rounded-lg border bg-white p-6 shadow">

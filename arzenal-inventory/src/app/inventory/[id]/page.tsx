@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAuth } from "@/app/lib/auth";
@@ -67,7 +68,14 @@ export default async function EditProductPage({
 
   return (
     <div className="mx-auto max-w-xl space-y-6 p-8">
-      <h1 className="text-2xl font-bold">Status: {product.name}</h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-2xl font-bold">Status: {product.name}</h1>
+        <Link href="/inventory">
+          <Button type="button" variant="secondary">
+            Return to Inventory
+          </Button>
+        </Link>
+      </div>
 
       <ProductFormClient
         action={handleUpdate}

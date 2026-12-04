@@ -1,6 +1,6 @@
 import { getDb, type ProductDoc, type SaleDoc } from "./db";
 import { validateProductInput, validateStockDeduction } from "./validation";
-
+//DB layout
 export type Product = {
   id: string;
   name: string;
@@ -24,7 +24,7 @@ export type Sale = {
   total: number;
   date: string;
 };
-
+//Seeding
 const SEED_PRODUCTS: ProductDoc[] = [
   {
     _id: "1",
@@ -64,8 +64,8 @@ function mapProduct(doc: ProductDoc): Product {
     id: doc._id,
     name: doc.name,
     category: doc.category,
-    price: Number(doc.price),
-    stock: Number(doc.stock),
+    price: doc.price,
+    stock: doc.stock,
     archived: Boolean(doc.archived),
     updatedAt: formatDate(doc.updatedAt),
   };
@@ -79,7 +79,7 @@ function mapSale(doc: SaleDoc): Sale {
     date: formatDate(doc.date),
   };
 }
-
+//Seed when DB is empty
 async function ensureSeeded() {
   const db = await getDb();
   const col = db.collection<ProductDoc>("products");
@@ -162,7 +162,6 @@ export async function addProduct(data: {
   const err = validateProductInput(data);
   if (err) return { error: err };
 
-  await ensureSeeded();
   const db = await getDb();
   const doc: ProductDoc = {
     _id: crypto.randomUUID(),
@@ -185,7 +184,6 @@ export async function updateProduct(
   const err = validateProductInput(data);
   if (err) return { error: err };
 
-  await ensureSeeded();
   const db = await getDb();
   const res = await db.collection<ProductDoc>("products").updateOne(
     { _id: id },
@@ -218,7 +216,6 @@ export async function setProductArchived(
 }
 
 export async function deleteProduct(id: string): Promise<void> {
-  await ensureSeeded();
   const db = await getDb();
   await db.collection<ProductDoc>("products").deleteOne({ _id: id });
 }
@@ -240,7 +237,6 @@ export async function processSale(
     return { error: "Select at least one item to record a sale." };
   }
 
-  await ensureSeeded();
   const db = await getDb();
   const productsCol = db.collection<ProductDoc>("products");
   const salesCol = db.collection<SaleDoc>("sales");

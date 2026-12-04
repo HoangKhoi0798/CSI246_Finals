@@ -7,7 +7,7 @@ export async function GET(request: NextRequest) {
   const clientId = process.env.OAUTH_GITHUB_CLIENT_ID;
   const clientSecret = process.env.OAUTH_GITHUB_CLIENT_SECRET;
 
-  let username = "Authenticated Operator";
+  let username = "KGI";
 
   if (code && clientId && clientSecret) {
     const tokenRes = await fetch(
