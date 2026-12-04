@@ -15,11 +15,11 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <Link href="/api/auth/oauth?provider=github" className="block">
+          <a href="/api/auth/oauth?provider=github" className="block">
             <Button fullWidth variant="primary">
               GitHub Login
             </Button>
-          </Link>
+          </a>
 
           <div className="text-center">
             <Link href="/" className="text-sm text-blue-600 hover:underline">
