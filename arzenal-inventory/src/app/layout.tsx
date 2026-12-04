@@ -79,8 +79,8 @@ export default function RootLayout({
               <Link href="/archive" className="hover:text-blue-600">
                 Archive
               </Link>
-              <Link href="/ui/components" className="hover:text-blue-600">
-                UI Components
+              <Link href="/ui" className="hover:text-blue-600">
+                UI Demo
               </Link>
               <Suspense
                 fallback={
