@@ -25,7 +25,7 @@ export async function getDb(): Promise<Db> {
   const client = await getClientPromise();
   return client.db(dbName);
 }
-
+//#region Folders
 export interface ProductDoc {
   _id: string;
   name: string;
@@ -49,3 +49,4 @@ export interface SaleDoc {
   total: number;
   date: Date;
 }
+//#endregion

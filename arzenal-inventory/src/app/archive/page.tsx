@@ -7,11 +7,11 @@ import Button from "@/app/ui/components/Button";
 export default function ArchivePage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-8">
-      <h1 className="text-3xl font-bold">Archive Entries</h1>
+      <h1 className="text-3xl font-bold">Archive Products</h1>
       <Suspense
         fallback={
           <p className="rounded-lg border bg-white p-6 text-gray-500">
-            Loading archive...
+            Loading list...
           </p>
         }
       >
@@ -25,7 +25,7 @@ async function ArchiveContent() {
   await requireAuth();
   const { products } = await getProducts({
     includeArchived: true,
-    pageSize: 50,
+    pageSize: 10,
   });
 
   async function handleRestore(id: string) {

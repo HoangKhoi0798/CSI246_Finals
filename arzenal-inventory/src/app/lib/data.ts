@@ -1,6 +1,8 @@
+import { ObjectId } from "mongodb";
 import { getDb, type ProductDoc, type SaleDoc } from "./db";
 import { validateProductInput, validateStockDeduction } from "./validation";
-//DB layout
+
+//#region Database Item Types
 export type Product = {
   id: string;
   name: string;
@@ -24,7 +26,9 @@ export type Sale = {
   total: number;
   date: string;
 };
-//Seeding
+//#endregion
+
+// Seeders
 const SEED_PRODUCTS: ProductDoc[] = [
   {
     _id: "1",
@@ -55,6 +59,8 @@ const SEED_PRODUCTS: ProductDoc[] = [
   },
 ];
 
+//#region Formatting Values
+
 function formatDate(value: Date | string): string {
   return value instanceof Date ? value.toISOString() : String(value);
 }
@@ -79,7 +85,7 @@ function mapSale(doc: SaleDoc): Sale {
     date: formatDate(doc.date),
   };
 }
-//Seed when DB is empty
+
 async function ensureSeeded() {
   const db = await getDb();
   const col = db.collection<ProductDoc>("products");
@@ -88,7 +94,9 @@ async function ensureSeeded() {
     await col.insertMany(SEED_PRODUCTS);
   }
 }
+//#endregion
 
+//#region Products Functions
 export async function getProducts(options?: {
   includeArchived?: boolean;
   query?: string;
@@ -164,7 +172,7 @@ export async function addProduct(data: {
 
   const db = await getDb();
   const doc: ProductDoc = {
-    _id: crypto.randomUUID(),
+    _id: new ObjectId().toString(),
     name: data.name.trim(),
     category: data.category.trim(),
     price: data.price,
@@ -219,6 +227,9 @@ export async function deleteProduct(id: string): Promise<void> {
   const db = await getDb();
   await db.collection<ProductDoc>("products").deleteOne({ _id: id });
 }
+//#endregion
+
+//#region Sales Functions
 
 export async function getSales(): Promise<Sale[]> {
   const db = await getDb();
@@ -250,7 +261,7 @@ export async function processSale(
       archived: false,
     });
     if (!product) {
-      return { error: "One or more selected products could not be found." };
+      return { error: "Certain selected products could not be found." };
     }
     const deductionError = validateStockDeduction(product.stock, item.quantity);
     if (deductionError) {
@@ -277,7 +288,7 @@ export async function processSale(
   }
 
   const newSale: SaleDoc = {
-    _id: crypto.randomUUID(),
+    _id: new ObjectId().toString(),
     items: saleItems,
     total: Number(total.toFixed(2)),
     date: new Date(),
@@ -286,3 +297,5 @@ export async function processSale(
 
   return { sale: mapSale(newSale) };
 }
+
+//#endregion

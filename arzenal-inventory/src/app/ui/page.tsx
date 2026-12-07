@@ -18,9 +18,9 @@ export default function UIComponentsPage() {
             rows={2}
           />
           <div className="flex flex-wrap gap-3">
-            <Button variant="primary">Primary</Button>
-            <Button variant="secondary">Secondary</Button>
-            <Button variant="danger">Danger</Button>
+            <Button variant="primary">Confirm</Button>
+            <Button variant="secondary">Button</Button>
+            <Button variant="danger">Caution</Button>
           </div>
         </CardContent>
       </Card>

@@ -6,11 +6,11 @@ export async function GET(request: NextRequest) {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
 
   if (provider !== "github") {
-    throw new Error(`Unsupported OAuth provider: ${provider}`);
+    throw new Error(`Unsupported provider: ${provider}`);
   }
 
   if (!clientId) {
-    throw new Error("Missing OAUTH_GITHUB_CLIENT_ID environment variable");
+    throw new Error("Missing environment variable");
   }
 
   const params = new URLSearchParams({
